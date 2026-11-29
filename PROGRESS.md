@@ -8,7 +8,7 @@ Mock + solutions: OneDrive `.../Comp310 opSystem/final exam/`.
 | Part | Questions | Status |
 |---|---|---|
 | A | Q1–Q9 (traps, zombies, MLFQ, RMS, page replacement, race/CAS, spin lock/TAS, semaphores, bounded buffer) | typed ✓ 2026-11-28 → `final_review/mock_final_partA.md` |
-| B | Q10–Q18 (FS lookup/create, holes, write trace, Amdahl, threads timing, RAG, banker, detection, FDT/pipes) | **next (Mon Nov 30)** → `final_review/mock_final_partB.md` |
+| B | Q10–Q18 (FS lookup/create, holes, write trace, Amdahl, threads timing, RAG, banker, detection, FDT/pipes) | started 2026-11-29: setup + Q10 explained (create-file trace 9 R + 3 W, relative symlink 10 R); continue from Q10 typing / Q11 → `final_review/mock_final_partB.md` |
 | gap | shell fork/exec/wait (on final, not in mock) + L01–L08 refresh | Wed Dec 2 |
 
 Format that works: original question text first, then key idea, then answer with reasons; numbered columns in traces.
