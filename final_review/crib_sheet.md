@@ -239,3 +239,59 @@ double : count = last - 268 + 1 ; 2nd-level blocks = ceil(count / 256) ; + 1 DOU
 eg 2,000,000 B : 1,954 data ; 1 + 1 + 7 = 9 index
 count of a range = last - first + 1
 ```
+
+---
+
+## 13. write into an existing file (Q12)
+
+```
+(1) range : first = offset , last = offset + count - 1
+(2) file blocks : first / 1024 ... last / 1024
+(3) each block : WHOLE covered -> W only ; PART -> R + W (keep the other bytes)
+    only the 2 END blocks can be partial
+(4) grow ? last byte >= size -> grows -> i-node block R + W (size changes)
+    new block needed -> superblock R + W , new block W
+(5) count only the write call : open file's i-node in memory -> pointers known free
+```
+eg write 3000 at 1500 in plan.txt (data = 38 + k) : 39 R , 39 W , 40 W , 41 W , 42 R , 42 W = 2 R + 4 W ;
+no growth , nothing allocated -> no i-node block , no superblock
+
+---
+
+## 14. Amdahl (Q13)
+
+```
+time(n) = serial + parallel / n          speedup = old / new
+max speedup = 1 / serial fraction        (cores -> infinity)
+"speedup S" -> work backwards : time = old / S , solve for n
+slower cores (x k slower) -> multiply the WHOLE time by k (serial too)
+```
+eg 100 s , 90 % parallel : 6 cores 25 s (x4) ; x5 needs 9 cores ; max x10 ; 4 cores 32.5 vs 16 half-speed 31.25
+
+---
+
+## 15. threads timing (Q14)
+
+```
+many-to-one : ONE kernel thread -> 1 core only ; a blocking read blocks the WHOLE process
+              -> nothing overlaps -> n x (whole chain)
+one-to-one  : each thread scheduled by the kernel ; others run while one waits on the disk
+trace : time | each core | on disk (back at) | queue ; returning thread -> BACK of the FIFO
+never idle -> finish = total CPU / cores ; idle gaps -> draw it
+lower bound = one thread's own chain (CPU + disk + CPU) , needs cores >= threads
+```
+eg 6 threads 2 + 4 + 1 : M:1 2 cores 42 ; 1:1 2 cores 11 ; 1 core 18 ; 3 cores 9 ; min 7
+
+---
+
+## 16. RAG / wait-for graph (Q15)
+
+```
+table first : process | holds | wants
+RAG : P -> R request , R -> P allocation
+wait-for : "P wants R , R held by Q" -> P -> Q
+one unit each : cycle = deadlock
+stuck = on the cycle , OR waiting (directly or not) for someone on it
+ordering rule : wants must be > holds -> the breakers = wants < holds
+why no cycle : numbers rise along every edge -> can't come back to the start
+```
