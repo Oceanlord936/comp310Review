@@ -8,7 +8,9 @@ Mock + solutions: OneDrive `.../Comp310 opSystem/final exam/`.
 | Part | Questions | Status |
 |---|---|---|
 | A | Q1–Q9 (traps, zombies, MLFQ, RMS, page replacement, race/CAS, spin lock/TAS, semaphores, bounded buffer) | typed ✓ 2026-11-28 → `final_review/mock_final_partA.md` |
-| B | Q10–Q18 (FS lookup/create, holes, write trace, Amdahl, threads timing, RAG, banker, detection, FDT/pipes) | started 2026-11-29: setup + Q10 explained (create-file trace 9 R + 3 W, relative symlink 10 R); continue from Q10 typing / Q11 → `final_review/mock_final_partB.md` |
+| B | Q10–Q11 (FS setup, lookup/create, symlink, `..`, holes/sparse file, full 2,000,000-byte file) — BOTH PDF versions (question PDF and solutions PDF differ only in Q10b/c and Q11) | done ✓ 2026-11-29 → `final_review/mock_final_partB.md` |
+| C | Q12–Q18 (write trace, Amdahl, threads timing, RAG, banker, detection, FDT/pipes) — same in both PDFs | staged, start Mon Nov 30 → `final_review/mock_final_partC.md` |
+| crib | crib sheet (allowed: double-sided + calculator) | Q1–Q11 done 2026-11-29 → `final_review/crib_sheet.md`; add Q12–Q18 as we go, trim to 2 sides Dec 6 |
 | gap | shell fork/exec/wait (on final, not in mock) + L01–L08 refresh | Wed Dec 2 |
 
 Format that works: original question text first, then key idea, then answer with reasons; numbered columns in traces.
