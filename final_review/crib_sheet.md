@@ -295,3 +295,73 @@ stuck = on the cycle , OR waiting (directly or not) for someone on it
 ordering rule : wants must be > holds -> the breakers = wants < holds
 why no cycle : numbers rise along every edge -> can't come back to the start
 ```
+
+---
+
+## 17. banker (Q16)
+
+setup : Need = Max - Hold ; Avail = Total - sum(Hold)
+
+safety check (is a state safe ?) :
+```
+(1) Work = Avail
+(2) find ANY process (requester included) with Need <= Work , ALL components
+(3) it finishes -> Work = Work + its HOLD (not Need)
+(4) repeat ; everyone done -> SAFE (Work ends = Total) ; nobody fits -> UNSAFE
+```
+a request from Pi :
+```
+(1) request <= Need_i ?   no -> ERROR (more than its declared max) , no safety check
+(2) request <= Avail ?    no -> Pi WAITS (not free now)
+(3) PRETEND grant (paper) : Avail -= req , Hold_i += req , Need_i -= req
+(4) safety check on that paper state (use Pi's NEW hold)
+(5) safe -> grant ; unsafe -> undo , Pi waits
+```
+- Avail = real , free NOW ; Work = scratch inside the check (imagined future)
+- worst case : everyone may still ask for its full Need
+- unsafe != deadlock : just no guarantee -> refuse
+- "largest k" : cap k by Need and Avail , try the biggest , go down until safe ;
+  show the check for k (safe) and k + 1 (unsafe)
+eg Q16 : Avail (1,3,2) ; P1 (0,k,0) -> k = 3 leaves B = 0 , nobody fits -> unsafe ;
+k = 2 -> P3 , P4 , P1 , P2 -> safe
+
+---
+
+## 18. deadlock detection + recovery (Q17)
+
+same loop as the banker's safety check , but with REQUEST (what it waits for NOW) , not Need
+```
+(1) Work = Avail
+(2) find a process with Request <= Work (request 0 -> always fits)
+(3) it finishes -> Work = Work + its Hold
+(4) repeat ; whoever is LEFT = DEADLOCKED
+```
+- deadlocked = can't finish (left over) , even if nobody waits for its resources
+- "add one unit of which type ?" -> the type EVERY stuck process requests
+- kill a victim -> its Hold goes into Work -> rerun ; it must free what the others wait for
+- the finish order : check who can go first (eg P2 needs a B only P1 gives back -> P1 before P2)
+
+---
+
+## 19. fds , dup2 , pipes (Q18)
+
+```
+fd table (per process) -> open-file entry (system-wide : offset , mode , COUNT) -> console / file / pipe end
+0 stdin , 1 stdout , 2 stderr ; a program just reads 0 , writes 1 -> redirect = change what's in 0 / 1
+open / pipe   -> LOWEST free fd (3 taken by hist -> 4 , 5)
+dup2(old,new) -> close new , new points to old's entry (count + 1) ; old must be OPEN
+close(fd)     -> fd = — , count - 1 ; count 0 -> really closed
+fork          -> child copies ALL fds -> every count + 1 (no column for it , but counts change)
+exec          -> fds KEPT
+```
+redirect pattern : open on a spare fd -> dup2 onto 0 / 1 -> close the spare (dup2 FIRST , close AFTER)
+counts : at each column LIST every process's fds that lead to that entry , then count
+```
+cmd1 2>&1 | cmd2 : 2>&1 = stderr to where stdout goes ; | = cmd1's 1 -> pipe -> cmd2's 0
+eg Q18b  R : 1 2 1 2 1   W : 1 4 3 3 2
+```
+pipe EOF : read on an empty pipe blocks while pipe-W count > 0 ; returns 0 (EOF) only at 0
+-> every process must close the pipe ends it doesn't use (shell skips close -> grep hangs , shell waits forever)
+close before dup2 -> dup2 fails -> 0 / 1 stay console ; O_TRUNC already emptied out.txt
+leaked fd (hist on 3) : fork copies + exec keeps -> shell + each child = 3 ;
+fix : close(3) in each child before exec , or open with close-on-exec (O_CLOEXEC)
